@@ -1,5 +1,7 @@
+# QA Pipeline Execution Report
+
 ## Executive Summary
-The automated QA pipeline executed successfully, with all 14 pipeline steps passing. However, 10 out of 10 login page tests failed due to a critical locator method misconfiguration in the LoginPage class. A high-severity bug was identified and reported.
+The automated QA pipeline completed successfully with 13 out of 13 pipeline steps passing. Out of 10 tests executed, 7 passed while 3 failed due to critical UI and functional issues. Three critical and high-severity bugs were identified and documented.
 
 ## Pipeline Steps Executed
 
@@ -22,33 +24,37 @@ The automated QA pipeline executed successfully, with all 14 pipeline steps pass
 | BugReport | PASSED | - |
 
 ## Test Results
+
 - **Total:** 10
-- **Passed:** 0
-- **Failed:** 10
+- **Passed:** 7
+- **Failed:** 3
 - **Broken:** 0
 
-All login page tests failed with the same error: `TypeError: this.page.getByTest is not a function`. The root cause is incorrect usage of `getByTest()` instead of `getByTestId()` in the LoginPage class. No tests passed due to this critical locator method misconfiguration.
+The test suite revealed three critical failures related to login functionality and error handling. Two tests failed due to missing "PRODUCTS" text after successful login, indicating a UI rendering issue post-authentication. One test failed because the error banner remained visible after clicking the close button, suggesting incorrect state management. All other tests passed, including validation of login failures, empty field handling, and logout functionality.
 
 ## Defects Found
 
 | ID | Title | Severity | Test |
 |----|-------|----------|------|
-| BUG-001 | Incorrect Playwright locator method usage in LoginPage | High | [TC_01] Verify login page loads successfully |
+| BUG-001 | Login fails to redirect to products page after successful authentication | Critical | [TC_02] Login with standard user credentials |
+| BUG-002 | Login fails to redirect to products page for performance glitch user | Critical | [TC_03] Login with performance glitch user |
+| BUG-003 | Error banner remains visible after clicking close button | High | [TC_09] Close error banner after login failure |
 
 ## AI Code Review Highlights
-- **CRITICAL:** LoginPage.ts uses `getByTest()` instead of `getByTestId()` for multiple locators
-- **MAJOR:** Missing `await` for promise-based methods in several tests
-- **MAJOR:** Fragile CSS selectors being used instead of test IDs
-- **MINOR:** Test design could be improved with helper methods and better test organization
+
+- **Critical:** `isLoggedIn()` in LoginPage.ts uses URL path check (`/inventory`) which is fragile and may break if base URL changes.
+- **Major:** Hardcoded fallback password (`secret_sauce`) and demo URL in test environment configuration.
+- **Major:** Inconsistent use of CSS selectors vs. `data-testid` attributes, particularly for error containers and UI controls.
+- **Minor:** Overlapping test logic and lack of validation for environment variables like `APPLICATION_URL`.
 
 ## Recommendations
-- Fix all instances of `getByTest()` to use `getByTestId()` in LoginPage.ts
-- Add proper error handling in navigation methods
-- Refactor tests to use await for promise-based operations
-- Replace fragile CSS selectors with test IDs for better reliability
-- Consider adding negative test cases and error handling scenarios---
+
+- **Fix UI rendering issues** causing missing "PRODUCTS" text after login by reviewing post-authentication page state and element visibility logic.
+- **Update error banner state management** to ensure proper visibility toggling when closed.
+- **Refactor test suite** to reduce duplication, particularly in login scenarios and error handling tests.
+- **Standardize selectors** across the codebase by replacing CSS classes with `data-testid` attributes for critical UI elements.---
 ## Links
-- **Run date:** 2026-08-20 12:42 UTC
-- **Pull Request:** [https://github.com/stalinav5379-web/final_project/pull/11](https://github.com/stalinav5379-web/final_project/pull/11)
+- **Run date:** 2026-08-20 12:54 UTC
+- **Pull Request:** [https://github.com/stalinav5379-web/final_project/pull/12](https://github.com/stalinav5379-web/final_project/pull/12)
 - **Allure Report:** GitHub Actions → [Actions](https://github.com/stalinav5379-web/final_project/actions) → latest run → Artifacts → `allure-report`
 - **Repository:** [stalinav5379-web/final_project](https://github.com/stalinav5379-web/final_project)

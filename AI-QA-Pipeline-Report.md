@@ -1,5 +1,5 @@
 ## Executive Summary
-The automated QA pipeline executed successfully with all 14 pipeline steps passing. Out of 10 tests, 8 passed and 2 failed, resulting in the identification of 2 high-severity bugs related to navigation and error banner handling.
+The automated QA pipeline executed successfully, with all 14 pipeline steps passing. However, 10 out of 10 login page tests failed due to a critical locator method misconfiguration in the LoginPage class. A high-severity bug was identified and reported.
 
 ## Pipeline Steps Executed
 
@@ -23,32 +23,32 @@ The automated QA pipeline executed successfully with all 14 pipeline steps passi
 
 ## Test Results
 - **Total:** 10
-- **Passed:** 8
-- **Failed:** 2
+- **Passed:** 0
+- **Failed:** 10
 - **Broken:** 0
 
-Eight tests passed successfully, covering various login scenarios including standard user login, performance glitch user login, incorrect password attempts, non-existent username attempts, locked-out user attempts, empty username attempts, and logout functionality. Two tests failed due to DNS resolution errors during navigation and an error banner not closing properly after login failure.
+All login page tests failed with the same error: `TypeError: this.page.getByTest is not a function`. The root cause is incorrect usage of `getByTest()` instead of `getByTestId()` in the LoginPage class. No tests passed due to this critical locator method misconfiguration.
 
 ## Defects Found
 
 | ID | Title | Severity | Test |
 |----|-------|----------|------|
-| BUG-001 | Failed to navigate to login page due to DNS resolution error | High | [TC_08] Attempt login with empty password |
-| BUG-002 | Error banner remains visible after clicking close button | High | [TC_09] Close error banner after login failure |
+| BUG-001 | Incorrect Playwright locator method usage in LoginPage | High | [TC_01] Verify login page loads successfully |
 
 ## AI Code Review Highlights
-- **CRITICAL:** Unreliable CSS selectors (e.g., `.error-message-container`) prone to breaking with UI changes.
-- **MAJOR:** Hardcoded credentials and magic strings (e.g., `'secret_sauce'`) pose security risks.
-- **MAJOR:** Overlapping test cases and lack of parameterization reduce test efficiency and maintainability.
-- **MINOR:** Missing error handling in navigation methods and reliance on brittle element selectors.
+- **CRITICAL:** LoginPage.ts uses `getByTest()` instead of `getByTestId()` for multiple locators
+- **MAJOR:** Missing `await` for promise-based methods in several tests
+- **MAJOR:** Fragile CSS selectors being used instead of test IDs
+- **MINOR:** Test design could be improved with helper methods and better test organization
 
 ## Recommendations
-- Replace all CSS selectors with `data-testid` attributes to improve reliability and maintainability.
-- Implement proper secrets management for credentials and avoid hardcoded values.
-- Refactor overlapping and similar test cases into parameterized tests to reduce redundancy.
-- Add error handling in navigation methods to gracefully manage network failures and other exceptions.---
+- Fix all instances of `getByTest()` to use `getByTestId()` in LoginPage.ts
+- Add proper error handling in navigation methods
+- Refactor tests to use await for promise-based operations
+- Replace fragile CSS selectors with test IDs for better reliability
+- Consider adding negative test cases and error handling scenarios---
 ## Links
-- **Run date:** 2026-08-20 12:03 UTC
-- **Pull Request:** [https://github.com/stalinav5379-web/final_project/pull/10](https://github.com/stalinav5379-web/final_project/pull/10)
+- **Run date:** 2026-08-20 12:42 UTC
+- **Pull Request:** [https://github.com/stalinav5379-web/final_project/pull/11](https://github.com/stalinav5379-web/final_project/pull/11)
 - **Allure Report:** GitHub Actions → [Actions](https://github.com/stalinav5379-web/final_project/actions) → latest run → Artifacts → `allure-report`
 - **Repository:** [stalinav5379-web/final_project](https://github.com/stalinav5379-web/final_project)

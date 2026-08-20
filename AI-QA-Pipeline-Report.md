@@ -1,7 +1,5 @@
-# QA Pipeline Execution Report
-
 ## Executive Summary
-The automated QA pipeline executed successfully with 13/13 steps passing. All 11 tests ran, with 10 passing and 1 failing due to a UI interaction issue. One high-severity bug was identified and documented.
+The automated QA pipeline executed successfully with 13/13 steps passing. Out of 10 tests, 9 passed and 1 failed due to a high-severity bug where the error message banner fails to close after clicking the close button.
 
 ## Pipeline Steps Executed
 
@@ -24,33 +22,32 @@ The automated QA pipeline executed successfully with 13/13 steps passing. All 11
 | BugReport | PASSED | - |
 
 ## Test Results
-- **Total**: 11
-- **Passed**: 10
-- **Failed**: 1
-- **Broken**: 0
+- **Total:** 10
+- **Passed:** 9
+- **Failed:** 1
+- **Broken:** 0
 
-The test suite successfully validated login functionality with 10/11 tests passing. The failure occurred in `TC_09` where the error banner remained visible after clicking the close button, indicating a UI state management issue.
+All tests except `[TC_08] Close error message banner` passed successfully. The failure was due to the error message banner remaining visible after clicking the close button, indicating a functional defect in the UI behavior.
 
 ## Defects Found
 
 | ID | Title | Severity | Test |
 |----|-------|----------|------|
-| BUG-001 | Error banner remains visible after clicking close button | High | [TC_09] Close error banner after login failure |
+| BUG-001 | Error message banner fails to close after clicking close button | High | [TC_08] Close error message banner |
 
 ## AI Code Review Highlights
-- **Critical**: `errorMessageContainer` uses fragile CSS selector (`.error-message-container`) instead of `data-testid` attribute
-- **Major**: `isLoggedIn()` checks unreliable URL path (`/inventory`) instead of full expected URL
-- **Major**: Test design violations (duplicate navigation steps, anti-pattern browser closing)
-- **Minor**: Hardcoded credentials and magic strings in test configuration
+- **Critical:** Fragile CSS selector `.error-message-container` in `LoginPage.ts` should use `data-testid` for reliability.
+- **Major:** Hardcoded credentials (`PASSWORD`, `performance_glitch_user`, etc.) violate security best practices.
+- **Major:** Redundant test `[TC-SETUP-01]` duplicates functionality covered by `[TC_01]` and `[TC_02]`.
+- **Major:** Synchronous `isLoggedIn()` method may not reflect the latest page state; should be `async`.
 
 ## Recommendations
-- Replace all CSS class selectors with `data-testid` attributes for reliable element identification
-- Fix the error banner visibility state management in `TC_09`
-- Refactor `isLoggedIn()` to verify full expected URL and make it asynchronous
-- Remove anti-pattern browser closing in `TC_11` and use Playwright's context isolation
-- Standardize credential handling and remove hardcoded values---
+- Fix the error message banner closure behavior in `[TC_08]` and update the corresponding UI logic.
+- Replace all hardcoded credentials with secure references (e.g., environment variables).
+- Refactor redundant tests and consolidate similar test cases (e.g., successful login scenarios).
+- Replace fragile CSS selectors with `data-testid` attributes for improved test stability.---
 ## Links
-- **Run date:** 2026-08-20 14:55 UTC
-- **Pull Request:** [https://github.com/stalinav5379-web/final_project/pull/16](https://github.com/stalinav5379-web/final_project/pull/16)
+- **Run date:** 2026-08-20 15:17 UTC
+- **Pull Request:** [https://github.com/stalinav5379-web/final_project/pull/17](https://github.com/stalinav5379-web/final_project/pull/17)
 - **Allure Report:** GitHub Actions → [Actions](https://github.com/stalinav5379-web/final_project/actions) → latest run → Artifacts → `allure-report`
 - **Repository:** [stalinav5379-web/final_project](https://github.com/stalinav5379-web/final_project)

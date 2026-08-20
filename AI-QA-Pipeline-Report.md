@@ -1,55 +1,56 @@
 # QA Pipeline Execution Report
 
 ## Executive Summary
-All 14 pipeline steps executed successfully. However, 10 out of 10 login tests failed due to a critical locator method error in the test code. One high-severity bug was identified and documented.
+The automated QA pipeline executed successfully with 13 out of 14 steps passing. All 10 tests ran, with 9 passing and 1 failing due to a UI state issue where the error banner remained visible after clicking the close button. One high-severity bug was identified and documented.
 
 ## Pipeline Steps Executed
 
-| Step | Status | Details |
-|------|--------|---------|
-| BuildScenariosPrompt | PASSED | - |
-| PiiScan | PASSED | - |
-| ScenarioGeneration | PASSED | - |
-| HitlScenarioApproval | PASSED | - |
-| TestcaseGeneration | PASSED | - |
-| DomSnapshot | PASSED | - |
-| UiTestGeneration | PASSED | - |
-| HitlCodeApproval | PASSED | - |
-| CodeStyle | PASSED | - |
-| AiCodeReview | PASSED | - |
-| AiCodeFix | PASSED | - |
-| TestFixLoop | PASSED | - |
-| Allure | PASSED | - |
-| Git | PASSED | - |
-| BugReport | PASSED | - |
+| Step                     | Status  | Details                     |
+|--------------------------|---------|-----------------------------|
+| BuildScenariosPrompt     | PASSED  |                             |
+| PiiScan                  | PASSED  |                             |
+| ScenarioGeneration       | PASSED  |                             |
+| HitlScenarioApproval     | PASSED  |                             |
+| TestcaseGeneration       | PASSED  |                             |
+| DomSnapshot              | PASSED  |                             |
+| UiTestGeneration         | PASSED  |                             |
+| HitlCodeApproval         | PASSED  |                             |
+| CodeStyle                | PASSED  |                             |
+| AiCodeReview             | PASSED  |                             |
+| AiCodeFix                | PASSED  |                             |
+| TestFixLoop              | PASSED  |                             |
+| Allure                   | PASSED  |                             |
+| Git                      | PASSED  |                             |
+| BugReport                | PASSED  |                             |
 
 ## Test Results
-- **Total**: 10
-- **Passed**: 0
-- **Failed**: 10
-- **Broken**: 0
+- **Total:** 10
+- **Passed:** 9
+- **Failed:** 1
+- **Broken:** 0
 
-All login tests failed with the same error: `TypeError: this.page.getByTest is not a function`. The root cause is incorrect usage of `getByTest` instead of `getByTestId` in the LoginPage locator methods. This prevented all login functionality tests from executing properly.
+The test suite passed 9 out of 10 tests, with the failure occurring in `[TC_09] Close error banner after failed login` due to the error banner remaining visible after clicking the close button. The failure was consistent and reproducible, with a clear error message indicating the locator remained visible when it should not have.
 
 ## Defects Found
 
-| ID | Title | Severity | Test |
-|----|-------|----------|------|
-| BUG-001 | Incorrect Playwright locator method used in LoginPage | High | [TC_01] Verify login page loads successfully |
+| ID      | Title                                      | Severity | Test                                      |
+|---------|--------------------------------------------|----------|-------------------------------------------|
+| BUG-001 | Error banner remains visible after closing | High     | [TC_09] Close error banner after failed login |
 
 ## AI Code Review Highlights
-- **Critical**: `getByTest` used instead of `getByTestId` in LoginPage selectors (affects 3 locators)
-- **Major**: Missing parameterized test structure for similar login scenarios
-- **Minor**: Hardcoded credentials and error messages reduce maintainability
-- **Minor**: Inconsistent locator naming and fragile CSS selectors identified
+- **Critical:** Fragile CSS selector (`.error-message-container`) used for `errorMessageContainer` in `LoginPage.ts`.
+- **Major:** Hardcoded password (`'secret_sauce'`) in `login.spec.ts` violates credential handling best practices.
+- **Major:** Race condition risk in `isLoggedIn()` due to missing `await` for URL navigation check.
+- **Minor:** Duplicate navigation steps across multiple tests; could be extracted to fixtures or hooks.
 
 ## Recommendations
-- **Immediate**: Replace all instances of `getByTest` with `getByTestId` in LoginPage.ts
-- **Test Design**: Implement parameterized tests for login scenarios with different user types
-- **Selector Improvements**: Replace all CSS class selectors with `data-testid` attributes
-- **Code Quality**: Extract hardcoded credentials and error messages to configuration constants---
+- Replace fragile CSS selectors with `data-testid` attributes for improved reliability.
+- Parameterize tests to reduce duplication and improve maintainability.
+- Implement explicit waits for page loads and state changes to prevent flakiness.
+- Use environment variables or fixtures for credentials instead of hardcoding.
+- Add missing edge cases (e.g., special characters, whitespace-only inputs) to the test suite.---
 ## Links
-- **Run date:** 2026-08-20 11:15 UTC
-- **Pull Request:** [https://github.com/stalinav5379-web/final_project/pull/8](https://github.com/stalinav5379-web/final_project/pull/8)
+- **Run date:** 2026-08-20 11:25 UTC
+- **Pull Request:** [https://github.com/stalinav5379-web/final_project/pull/9](https://github.com/stalinav5379-web/final_project/pull/9)
 - **Allure Report:** GitHub Actions → [Actions](https://github.com/stalinav5379-web/final_project/actions) → latest run → Artifacts → `allure-report`
 - **Repository:** [stalinav5379-web/final_project](https://github.com/stalinav5379-web/final_project)

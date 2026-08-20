@@ -1,60 +1,53 @@
-# QA Pipeline Execution Report
-
 ## Executive Summary
-The automated QA pipeline completed successfully with 13 out of 13 pipeline steps passing. Out of 10 tests executed, 7 passed while 3 failed due to critical UI and functional issues. Three critical and high-severity bugs were identified and documented.
+The automated QA pipeline executed successfully with all 15 pipeline steps passing. Out of 10 tests, 9 passed and 1 failed. A high-severity bug was identified where the error banner remains visible after clicking the close button.
 
 ## Pipeline Steps Executed
 
-| Step | Status | Details |
-|------|--------|---------|
-| BuildScenariosPrompt | PASSED | - |
-| PiiScan | PASSED | - |
-| ScenarioGeneration | PASSED | - |
-| HitlScenarioApproval | PASSED | - |
-| TestcaseGeneration | PASSED | - |
-| DomSnapshot | PASSED | - |
-| UiTestGeneration | PASSED | - |
-| HitlCodeApproval | PASSED | - |
-| CodeStyle | PASSED | - |
-| AiCodeReview | PASSED | - |
-| AiCodeFix | PASSED | - |
-| TestFixLoop | PASSED | - |
-| Allure | PASSED | - |
-| Git | PASSED | - |
-| BugReport | PASSED | - |
+| Step                     | Status  | Details                     |
+|--------------------------|---------|-----------------------------|
+| BuildScenariosPrompt     | PASSED  |                             |
+| PiiScan                  | PASSED  |                             |
+| ScenarioGeneration       | PASSED  |                             |
+| HitlScenarioApproval     | PASSED  |                             |
+| TestcaseGeneration       | PASSED  |                             |
+| DomSnapshot              | PASSED  |                             |
+| UiTestGeneration         | PASSED  |                             |
+| HitlCodeApproval         | PASSED  |                             |
+| CodeStyle                | PASSED  |                             |
+| AiCodeReview             | PASSED  |                             |
+| AiCodeFix                | PASSED  |                             |
+| TestFixLoop              | PASSED  |                             |
+| Allure                   | PASSED  |                             |
+| Git                      | PASSED  |                             |
+| BugReport                | PASSED  |                             |
 
 ## Test Results
-
 - **Total:** 10
-- **Passed:** 7
-- **Failed:** 3
+- **Passed:** 9
+- **Failed:** 1
 - **Broken:** 0
 
-The test suite revealed three critical failures related to login functionality and error handling. Two tests failed due to missing "PRODUCTS" text after successful login, indicating a UI rendering issue post-authentication. One test failed because the error banner remained visible after clicking the close button, suggesting incorrect state management. All other tests passed, including validation of login failures, empty field handling, and logout functionality.
+The test suite achieved a 90% pass rate. The single failure occurred in `TC_09` where the error banner did not close as expected after clicking the close button. This indicates a UI state management issue in the login flow.
 
 ## Defects Found
 
-| ID | Title | Severity | Test |
-|----|-------|----------|------|
-| BUG-001 | Login fails to redirect to products page after successful authentication | Critical | [TC_02] Login with standard user credentials |
-| BUG-002 | Login fails to redirect to products page for performance glitch user | Critical | [TC_03] Login with performance glitch user |
-| BUG-003 | Error banner remains visible after clicking close button | High | [TC_09] Close error banner after login failure |
+| ID      | Title                                      | Severity | Test                                      |
+|---------|--------------------------------------------|----------|-------------------------------------------|
+| BUG-001 | Error banner remains visible after closing | High     | [TC_09] Close error banner after failed login |
 
 ## AI Code Review Highlights
-
-- **Critical:** `isLoggedIn()` in LoginPage.ts uses URL path check (`/inventory`) which is fragile and may break if base URL changes.
-- **Major:** Hardcoded fallback password (`secret_sauce`) and demo URL in test environment configuration.
-- **Major:** Inconsistent use of CSS selectors vs. `data-testid` attributes, particularly for error containers and UI controls.
-- **Minor:** Overlapping test logic and lack of validation for environment variables like `APPLICATION_URL`.
+- **Critical:** Fragile CSS selector (`.error-message-container`) in `LoginPage.ts` should be replaced with a `data-testid` attribute.
+- **Major:** Hardcoded password (`'secret_sauce'`) in `login.spec.ts` poses security risks.
+- **Major:** Missing `await` for `page.goto(APP_URL)` in `TC_01` may cause race conditions.
+- **Major:** Tests assume URL path (`/inventory.html`) which may not be consistent across environments.
 
 ## Recommendations
-
-- **Fix UI rendering issues** causing missing "PRODUCTS" text after login by reviewing post-authentication page state and element visibility logic.
-- **Update error banner state management** to ensure proper visibility toggling when closed.
-- **Refactor test suite** to reduce duplication, particularly in login scenarios and error handling tests.
-- **Standardize selectors** across the codebase by replacing CSS classes with `data-testid` attributes for critical UI elements.---
+- Replace all fragile CSS selectors with `data-testid` attributes in `LoginPage.ts`.
+- Remove hardcoded credentials from test files and use environment variables or secure configuration.
+- Add `await` to `page.goto(APP_URL)` in `TC_01` to ensure proper test execution order.
+- Implement proper test isolation to prevent state leakage between tests (e.g., ensure logout occurs before each test).---
 ## Links
-- **Run date:** 2026-08-20 12:54 UTC
-- **Pull Request:** [https://github.com/stalinav5379-web/final_project/pull/12](https://github.com/stalinav5379-web/final_project/pull/12)
+- **Run date:** 2026-08-20 13:32 UTC
+- **Pull Request:** [https://github.com/stalinav5379-web/final_project/pull/13](https://github.com/stalinav5379-web/final_project/pull/13)
 - **Allure Report:** GitHub Actions → [Actions](https://github.com/stalinav5379-web/final_project/actions) → latest run → Artifacts → `allure-report`
 - **Repository:** [stalinav5379-web/final_project](https://github.com/stalinav5379-web/final_project)
